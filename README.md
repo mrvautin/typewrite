@@ -57,6 +57,10 @@ $(document).ready(function(){
 
 `typewrite` works on actions. You pass an array of actions which will be executed in order. See example above.
 
+### Stopping a writer
+
+Call `$('#writer').typewrite('destroy')` before removing a view. This stops the cursor and cancels pending actions without clearing the text. Starting another writer on the same element also stops the previous one.
+
 ### actions
 
 `typewrite` can add text, delay (pause), remove text and even select text. 
