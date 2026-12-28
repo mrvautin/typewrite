@@ -1,5 +1,42 @@
 (function ($){
     $.fn.typewrite = function(options){
+        return this.each(function(){
+            var $writer = $(this);
+            var stop = $writer.data('typewriteStop');
+            if(stop){
+                stop();
+            }
+            if(options !== 'destroy'){
+                start.call($writer, options);
+            }
+        });
+    };
+
+    function start(options){
+        var blink, done, stopped = false;
+        var root = this[0];
+        var attached = $.contains(root.ownerDocument, root);
+
+        function stop(){
+            stopped = true;
+            clearInterval(blink);
+            clearInterval(done);
+            $(settings.el).stop(true);
+            $(root).removeData('typewriteStop');
+        }
+
+        function active(){
+            if(stopped){
+                return false;
+            }
+            if($.contains(root.ownerDocument, root)){
+                attached = true;
+            }else if(attached){
+                stop();
+            }
+            return !stopped;
+        }
+
         // setup defaults
         var settings = $.extend({
             speed: 12,
@@ -20,8 +57,11 @@
             $(this).html('<span></span><span class="blinkingCursor">' + settings.cursor + '</span>');
             if(settings.blinkingCursor){
                 // cache cursor object
-                var $cursor = $('.blinkingCursor');
-                setInterval(function(){
+                var $cursor = this.children('.blinkingCursor');
+                blink = setInterval(function(){
+                    if(!active()){
+                        return;
+                    }
                     // check if blinkingCursor is set to opacity
                     if(settings.blinkingCursor === 'opacity'){
                         // toggle cursor opacity
@@ -56,7 +96,11 @@
         settings.queue = actions.length;
 
         // trigger the 'typewriteStarted' event
-        $(settings.mainEl).trigger('typewriteStarted');
+        this.data('typewriteStop', stop);
+        this.trigger('typewriteStarted');
+        if(!active()){
+            return;
+        }
 
         // execute the actions
         processActions();
@@ -100,11 +144,14 @@
             });
         }
 
-        var done = setInterval(function(){
+        done = setInterval(function(){
+            if(!active()){
+                return;
+            }
             if(settings.queue === 0){
                 clearInterval(done);
                 $(settings.mainEl).trigger('typewriteComplete');
-                if(settings.continuous){
+                if(settings.continuous && active()){
                     $(settings.el).empty();
                     processActions();
                 }
@@ -232,5 +279,5 @@
                 $('.typewriteSelected').replaceWith(selectionText);
             }
         }
-    };
+    }
 }(jQuery));
